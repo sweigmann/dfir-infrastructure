@@ -17,7 +17,9 @@ growpart:
 #    #deb-src http://security.debian.org/debian-security {{ v1.distro_release }}-security main contrib non-free
 #    deb http://ftp.de.debian.org/debian {{ v1.distro_release }}-backports main contrib non-free
 #    #deb-src http://ftp.de.debian.org/debian {{ v1.distro_release }}-backports main contrib non-free
-# manually write debian.sources
+# Write files to prepare:
+# * manually write debian.sources
+# * configure locales
 write_files:
   - path: /etc/apt/sources.list.d/debian.sources
     permissions: '0644'
@@ -34,17 +36,32 @@ write_files:
       Suites: ${distro_release}-security
       Components: main contrib non-free non-free-firmware
       Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+  - path: /etc/default/locale
+    permissions: '0644'
+    owner: 'root:root'
+    content: |
+      LANGUAGE=en_US.UTF-8
+      LC_ALL=en_US.UTF-8
+      LANG=en_US.UTF-8
+      LC_NUMERIC=de_DE.UTF-8
+      LC_TIME=de_DE.UTF-8
+      LC_MONETARY=de_DE.UTF-8
+      LC_PAPER=de_DE.UTF-8
+      LC_MEASUREMENT=de_DE.UTF-8
 # Update apt database and packages on first boot
 package_update: true
 package_upgrade: true
 package_reboot_if_required: true
 # Install packages
 packages:
+  - locales-all
   - htop
   - vim
   - man
+  - rsync
   - xz-utils
   - zstd
+  - pigz
   - tmux
   - tcpdump
   - bind9-dnsutils
@@ -85,6 +102,9 @@ bootcmd:
   - [ apt, upgrade, -y ]
   - [ apt, clean ]
   - [ ip, route, add, "${internal_net}/${internal_cidr}", via, "${gateway_addr}" ]
+  - [ export, LANGUAGE=en_US.UTF-8 ]
+  - [ export, LANG=en_US.UTF-8 ]
+  - [ export, LC_ALL=en_US.UTF-8 ]
   # Bug: setting hostname and domain does not work.
   #- [ hostname, "${fqdn}" ]
 # On first boot:
