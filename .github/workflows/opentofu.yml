@@ -26,13 +26,13 @@ jobs:
         sudo usermod -aG kvm ${USER}
         sudo newgrp libvirt
     - name: Checkout Code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Setup OpenTofu
-      uses: opentofu/setup-opentofu@v1
+      uses: opentofu/setup-opentofu@v2
     - name: tofu Fmt
       run: tofu fmt -check
     - name: tofu init
-      run: tofu init
+      run: tofu init -lockfile=readonly
     - name: tofu validate
       run: tofu validate -no-color
     - name: tofu plan
